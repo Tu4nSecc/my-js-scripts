@@ -1,5 +1,5 @@
 (() => {
-  const PASTEBIN_URL = "https://pastebin.com/Z96HbwQE"; // thay link cho CTF
+  const PASTEBIN_URL = "https://pastebin.com/Z96HbwQE";
   const RED_FLAGS = [];
 
   const logFlag = (msg) => {
@@ -7,12 +7,10 @@
     console.warn("🔴", msg);
   };
 
-  // 1) Dấu hiệu "recon" (chỉ thông tin vô hại)
-  console.info("Giả lập fingerprinting (in thông tin vô hại):");
+  console.info("Giả lập fingerprinting:");
   console.log("location.origin =", location.origin);
   console.log("navigator.userAgent length =", (navigator.userAgent || "").length);
 
-  // 2) Theo dõi truy cập cookie (KHÔNG trả nội dung cookie)
   try {
     const desc = Object.getOwnPropertyDescriptor(Document.prototype, "cookie")
              || Object.getOwnPropertyDescriptor(document.__proto__, "cookie");
@@ -29,23 +27,19 @@
         }
       });
     } else {
-      console.info("Không thể hook cookie getter trên trình duyệt này; vẫn an toàn.");
     }
   } catch {
-    console.info("Cookie hook không khả dụng; bỏ qua.");
   }
 
-  // 3) Theo dõi Web Storage (KHÔNG lộ giá trị)
   const _getItem = Storage.prototype.getItem;
   Storage.prototype.getItem = function (key) {
     if (/(token|auth|session|password)/i.test(String(key))) {
       logFlag(`Truy cập storage key có vẻ nhạy cảm: "${key}".`);
-      return null; // không trả giá trị
+      return null;s
     }
     return _getItem.apply(this, arguments);
   };
 
-  // 4) Chặn các kênh exfil (fetch/XHR): chỉ log & block
   const _fetch = window.fetch;
   window.fetch = function (url, opts) {
     const u = String(url);
